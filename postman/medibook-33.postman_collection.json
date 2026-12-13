@@ -1,0 +1,988 @@
+{
+  "info": {
+    "name": "MediBook-33",
+    "description": "One request per endpoint of the MediBook-33 services, error cases included. Team parameters: clinic MediBook-33, booking fee 53.00 EGP, loyalty threshold 3 completed visits, loyalty discount 10%. Start all five services and load database/schema.sql + sample_data.sql first, then run the folders in order: the Doctor folder leaves slot 1 free again, and the Patient folder creates the patients the Billing and Appointment requests use.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "doctorUrl",
+      "value": "http://localhost:5002"
+    },
+    {
+      "key": "patientUrl",
+      "value": "http://localhost:5004"
+    },
+    {
+      "key": "billingUrl",
+      "value": "http://localhost:5003"
+    },
+    {
+      "key": "appointmentUrl",
+      "value": "http://localhost:5001"
+    },
+    {
+      "key": "notificationUrl",
+      "value": "http://localhost:5005"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Doctor & Schedule Service (5002)",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctorUrl}}/health"
+            },
+            "description": "200 {\"service\":\"doctor\",\"status\":\"UP\"}"
+          }
+        },
+        {
+          "name": "List doctors",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctorUrl}}/api/doctors"
+            },
+            "description": "200, the five sample doctors"
+          }
+        },
+        {
+          "name": "List doctors filtered by specialty",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctorUrl}}/api/doctors?specialty=ENT"
+            },
+            "description": "200, only Dr. Hany Fawzy"
+          }
+        },
+        {
+          "name": "Get one doctor",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctorUrl}}/api/doctors/1"
+            },
+            "description": "200"
+          }
+        },
+        {
+          "name": "Get one doctor - not found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctorUrl}}/api/doctors/99"
+            },
+            "description": "404 NOT_FOUND"
+          }
+        },
+        {
+          "name": "Available slots of a doctor",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctorUrl}}/api/doctors/1/slots"
+            },
+            "description": "200, AVAILABLE slots only, sorted by date and time"
+          }
+        },
+        {
+          "name": "Available slots on one date",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctorUrl}}/api/doctors/1/slots?date=2026-12-27"
+            },
+            "description": "200"
+          }
+        },
+        {
+          "name": "Available slots - bad date format",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctorUrl}}/api/doctors/1/slots?date=27-12-2026"
+            },
+            "description": "400 VALIDATION_ERROR"
+          }
+        },
+        {
+          "name": "Available slots - doctor not found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctorUrl}}/api/doctors/99/slots"
+            },
+            "description": "404 NOT_FOUND"
+          }
+        },
+        {
+          "name": "Get one slot",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctorUrl}}/api/slots/1"
+            },
+            "description": "200"
+          }
+        },
+        {
+          "name": "Get one slot - not found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctorUrl}}/api/slots/999"
+            },
+            "description": "404 NOT_FOUND"
+          }
+        },
+        {
+          "name": "Reserve a slot",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{doctorUrl}}/api/slots/1/reserve"
+            },
+            "description": "200, status becomes BOOKED (atomic UPDATE ... WHERE status='AVAILABLE')"
+          }
+        },
+        {
+          "name": "Reserve the same slot again - conflict",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{doctorUrl}}/api/slots/1/reserve"
+            },
+            "description": "409 SLOT_NOT_AVAILABLE"
+          }
+        },
+        {
+          "name": "Reserve a slot - not found",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{doctorUrl}}/api/slots/999/reserve"
+            },
+            "description": "404 NOT_FOUND"
+          }
+        },
+        {
+          "name": "Release a slot",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{doctorUrl}}/api/slots/1/release"
+            },
+            "description": "200, status becomes AVAILABLE"
+          }
+        },
+        {
+          "name": "Release the same slot again - conflict",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{doctorUrl}}/api/slots/1/release"
+            },
+            "description": "409 INVALID_STATUS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Patient Service (5004)",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{patientUrl}}/health"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Register - no insurance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{patientUrl}}/api/patients/register"
+            },
+            "description": "201, password is hashed and never returned",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nour Hassan\",\n  \"email\": \"nour@example.com\",\n  \"phone\": \"01000000001\",\n  \"password\": \"secret1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Register - GOLD insurance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{patientUrl}}/api/patients/register"
+            },
+            "description": "201; the plan is checked against Billing GET /api/billing/plans/{code}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sara Ibrahim\",\n  \"email\": \"sara@example.com\",\n  \"phone\": \"01098765432\",\n  \"password\": \"secret1\",\n  \"insurance_plan_code\": \"GOLD\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Register - duplicate email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{patientUrl}}/api/patients/register"
+            },
+            "description": "409 EMAIL_EXISTS",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sara Again\",\n  \"email\": \"sara@example.com\",\n  \"phone\": \"01098765432\",\n  \"password\": \"secret1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Register - invalid phone",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{patientUrl}}/api/patients/register"
+            },
+            "description": "400 VALIDATION_ERROR (phone must be 11 digits starting with 01)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bad Phone\",\n  \"email\": \"bad@example.com\",\n  \"phone\": \"123\",\n  \"password\": \"secret1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Register - unknown insurance plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{patientUrl}}/api/patients/register"
+            },
+            "description": "400 VALIDATION_ERROR",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bad Plan\",\n  \"email\": \"badplan@example.com\",\n  \"phone\": \"01000000009\",\n  \"password\": \"secret1\",\n  \"insurance_plan_code\": \"PLATINUM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{patientUrl}}/api/patients/login"
+            },
+            "description": "200 {\"patient_id\": 2, \"name\": \"Sara Ibrahim\"}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"sara@example.com\",\n  \"password\": \"secret1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login - wrong password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{patientUrl}}/api/patients/login"
+            },
+            "description": "401 INVALID_CREDENTIALS",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"sara@example.com\",\n  \"password\": \"wrongpw\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Patient profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{patientUrl}}/api/patients/1"
+            },
+            "description": "200"
+          }
+        },
+        {
+          "name": "Patient profile - not found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{patientUrl}}/api/patients/999"
+            },
+            "description": "404 NOT_FOUND"
+          }
+        },
+        {
+          "name": "Add a completed visit",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{patientUrl}}/api/patients/1/visits"
+            },
+            "description": "200, completed_visits + 1 (called by the Appointment Service only)"
+          }
+        },
+        {
+          "name": "Add a visit - not found",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{patientUrl}}/api/patients/999/visits"
+            },
+            "description": "404 NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Billing Service (5003)",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{billingUrl}}/health"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "List insurance plans",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{billingUrl}}/api/billing/plans"
+            },
+            "description": "200, BASIC / GOLD / STAFF (used by the register dropdown)"
+          }
+        },
+        {
+          "name": "Get one plan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{billingUrl}}/api/billing/plans/GOLD"
+            },
+            "description": "200"
+          }
+        },
+        {
+          "name": "Get one plan - not found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{billingUrl}}/api/billing/plans/PLATINUM"
+            },
+            "description": "404 NOT_FOUND"
+          }
+        },
+        {
+          "name": "Quote - price breakdown",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{billingUrl}}/api/billing/quote"
+            },
+            "description": "200. For T = 33: 600 - loyalty(60 when the patient has 3+ visits) - insurance + 53.00 booking fee",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_id\": 2,\n  \"doctor_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Quote - missing doctor_id",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{billingUrl}}/api/billing/quote"
+            },
+            "description": "400 VALIDATION_ERROR",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_id\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Quote - unknown patient",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{billingUrl}}/api/billing/quote"
+            },
+            "description": "404 NOT_FOUND",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_id\": 999,\n  \"doctor_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Create invoice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{billingUrl}}/api/billing/invoices"
+            },
+            "description": "201. Normally called by the Appointment Service during a booking.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"appointment_id\": 1,\n  \"patient_id\": 2,\n  \"doctor_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Create invoice - already exists",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{billingUrl}}/api/billing/invoices"
+            },
+            "description": "409 INVALID_STATUS (one invoice per appointment)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"appointment_id\": 1,\n  \"patient_id\": 2,\n  \"doctor_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get the invoice of an appointment",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{billingUrl}}/api/billing/invoices/1"
+            },
+            "description": "200"
+          }
+        },
+        {
+          "name": "Get invoice - not found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{billingUrl}}/api/billing/invoices/9999"
+            },
+            "description": "404 NOT_FOUND"
+          }
+        },
+        {
+          "name": "Cancel an invoice",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{billingUrl}}/api/billing/invoices/1/cancel"
+            },
+            "description": "200, status becomes CANCELLED"
+          }
+        },
+        {
+          "name": "Cancel the same invoice again",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{billingUrl}}/api/billing/invoices/1/cancel"
+            },
+            "description": "409 INVALID_STATUS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Appointment Service (5001)",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{appointmentUrl}}/health"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Book an appointment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/book"
+            },
+            "description": "201 with doctor, slot, invoice total and notification status (steps 1-8 of spec 6.1)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_id\": 2,\n  \"doctor_id\": 1,\n  \"slot_id\": 1,\n  \"reason\": \"Chest pain follow up\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Book the same slot again",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/book"
+            },
+            "description": "409 SLOT_NOT_AVAILABLE",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_id\": 1,\n  \"doctor_id\": 1,\n  \"slot_id\": 1,\n  \"reason\": \"Second patient\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Book - missing reason",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/book"
+            },
+            "description": "400 VALIDATION_ERROR",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_id\": 2,\n  \"doctor_id\": 1,\n  \"slot_id\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Book - unknown patient",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/book"
+            },
+            "description": "404 NOT_FOUND",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_id\": 999,\n  \"doctor_id\": 1,\n  \"slot_id\": 2,\n  \"reason\": \"No patient\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Book - unknown slot",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/book"
+            },
+            "description": "404 NOT_FOUND",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_id\": 2,\n  \"doctor_id\": 1,\n  \"slot_id\": 999,\n  \"reason\": \"No slot\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Book - slot belongs to another doctor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/book"
+            },
+            "description": "400 VALIDATION_ERROR",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_id\": 2,\n  \"doctor_id\": 1,\n  \"slot_id\": 5,\n  \"reason\": \"Wrong doctor\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get one appointment",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/1"
+            },
+            "description": "200"
+          }
+        },
+        {
+          "name": "Get one appointment - not found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/9999"
+            },
+            "description": "404 NOT_FOUND"
+          }
+        },
+        {
+          "name": "List a patient's appointments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments?patient_id=2"
+            },
+            "description": "200, newest first"
+          }
+        },
+        {
+          "name": "List appointments - patient_id missing",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments"
+            },
+            "description": "400 VALIDATION_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Notification Service (5005)",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{notificationUrl}}/health"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Send a CONFIRMED notification",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{notificationUrl}}/api/notifications/send"
+            },
+            "description": "201 {\"logged\": 2}. Calls Appointment, Patient, Doctor twice and Billing, prints EMAIL and SMS, logs two rows.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"appointment_id\": 1,\n  \"type\": \"CONFIRMED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Send - invalid type",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{notificationUrl}}/api/notifications/send"
+            },
+            "description": "400 VALIDATION_ERROR",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"appointment_id\": 1,\n  \"type\": \"WHATEVER\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Send - unknown appointment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{notificationUrl}}/api/notifications/send"
+            },
+            "description": "404 NOT_FOUND",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"appointment_id\": 9999,\n  \"type\": \"CONFIRMED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List a patient's notifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{notificationUrl}}/api/notifications?patient_id=2"
+            },
+            "description": "200, newest first"
+          }
+        },
+        {
+          "name": "List notifications - patient_id missing",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{notificationUrl}}/api/notifications"
+            },
+            "description": "400 VALIDATION_ERROR"
+          }
+        }
+      ]
+    }
+  ]
+}
