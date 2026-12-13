@@ -1,0 +1,6 @@
+</main>
+<footer class="foot">
+    <%= Html.escape(AppConfig.clinicName()) %> &middot; IS434 Service-Oriented Architecture project
+</footer>
+</body>
+</html>

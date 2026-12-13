@@ -1,0 +1,36 @@
+<%--
+  Shared page header. The including page declares `String pageTitle` first.
+  Everything printed from the services is escaped with Html.escape.
+--%>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page import="eg.edu.medibook.config.AppConfig" %>
+<%@ page import="eg.edu.medibook.util.Html" %>
+<%
+    String patientName = (String) session.getAttribute("patient_name");
+    String contextPath = request.getContextPath();
+%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= Html.escape(pageTitle) %> &middot; <%= Html.escape(AppConfig.clinicName()) %></title>
+    <link rel="stylesheet" href="<%= contextPath %>/css/style.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="brand">
+        <a href="<%= contextPath %>/doctors"><%= Html.escape(AppConfig.clinicName()) %></a>
+        <span class="tagline">Clinic appointment system</span>
+    </div>
+    <nav>
+        <% if (patientName != null) { %>
+            <span class="who">Signed in as <strong><%= Html.escape(patientName) %></strong></span>
+            <a class="btn small" href="<%= contextPath %>/doctors">Doctors</a>
+        <% } else { %>
+            <a class="btn small" href="<%= contextPath %>/login.jsp">Log in</a>
+            <a class="btn small ghost" href="<%= contextPath %>/register.jsp">Register</a>
+        <% } %>
+    </nav>
+</header>
+<main>
