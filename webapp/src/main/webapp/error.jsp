@@ -19,5 +19,6 @@
     <p class="muted">Error code: <%= Html.escape(errorCode) %></p>
 <% } %>
 
-<p><a class="btn ghost" href="<%= contextPath %>/doctors">Back to doctors</a></p>
+<p><a class="btn ghost" href="<%= contextPath %>/doctors">Back to doctors</a>
+   <a class="btn ghost" href="<%= contextPath %>/my-appointments">My appointments</a></p>
 <%@ include file="/WEB-INF/jspf/footer.jspf" %>

@@ -51,6 +51,11 @@ public final class AppConfig {
         return get("clinic.name", "MediBook-" + teamNumber());
     }
 
+    /** Loyalty threshold: 3 + (T mod 3) completed visits (spec section 3). */
+    public static int loyaltyThreshold() {
+        return 3 + (teamNumber() % 3);
+    }
+
     public static String doctorServiceUrl() {
         return get("doctor.service.url", "http://localhost:5002");
     }

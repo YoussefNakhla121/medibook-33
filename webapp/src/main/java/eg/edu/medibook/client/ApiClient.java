@@ -60,6 +60,16 @@ public final class ApiClient {
         return element.getAsJsonObject();
     }
 
+    /** PUT with a JSON body: cancel, complete and reschedule (phase 3). */
+    public static JsonObject putObject(String baseUrl, String path, JsonObject body)
+            throws ApiException, ServiceDownException {
+        JsonElement element = send(baseUrl + path, "PUT", body);
+        if (!element.isJsonObject()) {
+            throw new ServiceDownException("Expected a JSON object from " + path, null);
+        }
+        return element.getAsJsonObject();
+    }
+
     private static JsonElement send(String url, String method, JsonObject body)
             throws ApiException, ServiceDownException {
 

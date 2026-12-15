@@ -96,6 +96,9 @@ table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 0.55rem 0.4rem; border-bottom: 1px solid var(--line); font-size: 0.95rem; }
 th { color: var(--muted); font-weight: 600; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.03em; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.nowrap, th.nowrap { white-space: nowrap; }
+td.actions { white-space: nowrap; }
+td.actions form { display: inline-block; margin-right: 0.3rem; }
 
 .total-row td, .total-row th { font-weight: 700; border-bottom: none; }
 
@@ -111,7 +114,11 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 }
 .slot:hover { background: var(--accent-soft); }
 
+/* The reschedule page submits each free slot as a button, styled like a slot. */
+button.slot { font: inherit; cursor: pointer; }
+
 .muted { color: var(--muted); }
+.nowrap { white-space: nowrap; }
 .alert {
     border-radius: 8px;
     padding: 0.7rem 0.9rem;
@@ -138,6 +145,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     color: var(--accent);
 }
 .badge.warn { background: var(--danger-soft); color: var(--danger); }
+.badge.done { background: #eef2f6; color: #47576a; }
 
 .foot {
     text-align: center;

@@ -64,5 +64,6 @@
     </table>
 </div>
 
-<p><a class="btn" href="<%= contextPath %>/doctors">Book another appointment</a></p>
+<p><a class="btn" href="<%= contextPath %>/my-appointments">My appointments</a>
+   <a class="btn ghost" href="<%= contextPath %>/doctors">Book another appointment</a></p>
 <%@ include file="/WEB-INF/jspf/footer.jspf" %>

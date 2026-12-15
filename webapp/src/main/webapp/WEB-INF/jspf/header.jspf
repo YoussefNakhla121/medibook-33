@@ -27,6 +27,8 @@
         <% if (patientName != null) { %>
             <span class="who">Signed in as <strong><%= Html.escape(patientName) %></strong></span>
             <a class="btn small" href="<%= contextPath %>/doctors">Doctors</a>
+            <a class="btn small ghost" href="<%= contextPath %>/my-appointments">My appointments</a>
+            <a class="btn small ghost" href="<%= contextPath %>/doctor">Doctor dashboard</a>
         <% } else { %>
             <a class="btn small" href="<%= contextPath %>/login.jsp">Log in</a>
             <a class="btn small ghost" href="<%= contextPath %>/register.jsp">Register</a>
