@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "MediBook-33",
-    "description": "One request per endpoint of the MediBook-33 services, error cases included. Team parameters: clinic MediBook-33, booking fee 53.00 EGP, loyalty threshold 3 completed visits, loyalty discount 10%. Start all five services and load database/schema.sql + sample_data.sql first, then run the folders in order: the Doctor folder leaves slot 1 free again, and the Patient folder creates the patients the Billing and Appointment requests use.",
+    "description": "One request per endpoint of the MediBook-33 services, error cases included. Team parameters: clinic MediBook-33, booking fee 53.00 EGP, loyalty threshold 3 completed visits, loyalty discount 10%. Start all five services and load database/schema.sql + sample_data.sql first, then run the folders in order: the Doctor folder leaves slot 1 free again, the Patient folder creates the patients the Billing and Appointment requests use, and folder 6 exercises the phase 3 cancel, complete, dashboard and reschedule endpoints on the appointments the Appointment folder created.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -980,6 +980,257 @@
               "raw": "{{notificationUrl}}/api/notifications"
             },
             "description": "400 VALIDATION_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Phase 3 - cancel, complete, dashboard, reschedule",
+      "item": [
+        {
+          "name": "List a patient's appointments (enriched)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments?patient_id=2"
+            },
+            "description": "200. Each appointment carries its doctor and its slot, because the appointments table has no date column (spec 5.6 F1)."
+          }
+        },
+        {
+          "name": "Doctor dashboard - one doctor on one date",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments?doctor_id=1&date=2026-12-27"
+            },
+            "description": "200. Only the appointments whose slot is on that date, each with the patient's name for the F1 dashboard."
+          }
+        },
+        {
+          "name": "Doctor dashboard - bad date",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments?doctor_id=1&date=27-12-2026"
+            },
+            "description": "400 VALIDATION_ERROR: date must be YYYY-MM-DD."
+          }
+        },
+        {
+          "name": "List appointments - no patient_id and no doctor_id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments"
+            },
+            "description": "400 VALIDATION_ERROR: patient_id or doctor_id is required."
+          }
+        },
+        {
+          "name": "Patient appointments (profile + list)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{patientUrl}}/api/patients/2/appointments"
+            },
+            "description": "200 with the patient profile and the appointment list. 503 when the Appointment Service is down (spec 5.2)."
+          }
+        },
+        {
+          "name": "Patient appointments - patient not found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{patientUrl}}/api/patients/999/appointments"
+            },
+            "description": "404 NOT_FOUND."
+          }
+        },
+        {
+          "name": "Cancel an appointment",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/1/cancel"
+            },
+            "description": "200: status CANCELLED, the slot is AVAILABLE again and the invoice is CANCELLED (spec 6.2). A Notification failure still answers 200 with \"notification\": \"FAILED\"."
+          }
+        },
+        {
+          "name": "Cancel it again - conflict",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/1/cancel"
+            },
+            "description": "409 INVALID_STATUS: only a CONFIRMED appointment can be cancelled."
+          }
+        },
+        {
+          "name": "Cancel an appointment that does not exist",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/9999/cancel"
+            },
+            "description": "404 NOT_FOUND."
+          }
+        },
+        {
+          "name": "Complete an appointment",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/2/complete"
+            },
+            "description": "200: status COMPLETED and the patient's completed_visits is one higher (spec 6.3). A Patient Service failure answers 503 and leaves the appointment CONFIRMED."
+          }
+        },
+        {
+          "name": "Complete it again - conflict",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/2/complete"
+            },
+            "description": "409 INVALID_STATUS."
+          }
+        },
+        {
+          "name": "Reschedule an appointment (F2, bonus)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/3/reschedule"
+            },
+            "description": "200: the new slot is BOOKED, the old one is AVAILABLE, the invoice does not change and a RESCHEDULED notification is logged.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"new_slot_id\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reschedule - slot of another doctor",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/3/reschedule"
+            },
+            "description": "400 VALIDATION_ERROR: a reschedule keeps the same doctor.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"new_slot_id\": 6\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reschedule - slot already booked",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/3/reschedule"
+            },
+            "description": "409 SLOT_NOT_AVAILABLE.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"new_slot_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reschedule - missing new_slot_id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/3/reschedule"
+            },
+            "description": "400 VALIDATION_ERROR.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reschedule an appointment that is not CONFIRMED",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointmentUrl}}/api/appointments/1/reschedule"
+            },
+            "description": "409 INVALID_STATUS (appointment 1 is CANCELLED by the request above).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"new_slot_id\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           }
         }
       ]
