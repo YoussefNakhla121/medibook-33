@@ -27,4 +27,5 @@ DB_CONFIG = {
 
 # --- Services this service calls -----------------------------------------
 BILLING_SERVICE_URL = os.environ.get("BILLING_SERVICE_URL", "http://localhost:5003")
+APPOINTMENT_SERVICE_URL = os.environ.get("APPOINTMENT_SERVICE_URL", "http://localhost:5001")
 REQUEST_TIMEOUT = 3  # seconds, ground rule 5

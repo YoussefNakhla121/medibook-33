@@ -143,5 +143,34 @@ def add_visit(patient_id):
     return jsonify(patient), 200
 
 
+@app.get("/api/patients/<int:patient_id>/appointments")
+def get_patient_appointments(patient_id):
+    """Profile plus the patient's appointments (spec 5.2).
+
+    The appointments belong to the Appointment Service, so this service asks
+    for them over HTTP and never reads the appointments table (ground rule 1).
+    """
+    patient = models.get_patient(patient_id)
+    if patient is None:
+        return error_response("NOT_FOUND", "Patient %d does not exist" % patient_id, 404)
+
+    try:
+        status, appointments = clients.call(
+            "GET",
+            config.APPOINTMENT_SERVICE_URL,
+            "/api/appointments?patient_id=%d" % patient_id,
+        )
+    except clients.ServiceUnavailable:
+        return error_response(
+            "SERVICE_UNAVAILABLE", "Appointment service is unavailable", 503
+        )
+    if status != 200 or not isinstance(appointments, list):
+        return error_response(
+            "SERVICE_UNAVAILABLE", "Appointment service is unavailable", 503
+        )
+
+    return jsonify({"patient": patient, "appointments": appointments}), 200
+
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=config.SERVICE_PORT, threaded=True)
